@@ -120,6 +120,25 @@ html, body {
   border-color: rgba(168, 162, 154, 0.5);
 }
 
+.meter {
+  display: inline-block;
+  width: 3.6rem;
+  height: 2px;
+  margin-right: 0.7rem;
+  vertical-align: middle;
+  background: rgba(160, 154, 142, 0.14);
+  transition: opacity 0.6s ease;
+}
+
+.meter.idle { opacity: 0; }
+
+.meter i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: rgba(190, 182, 166, 0.55);
+}
+
 #hud {
   position: absolute;
   left: 1.1rem;
