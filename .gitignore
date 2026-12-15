@@ -1,4 +1,6 @@
 node_modules
 dist
+out
+.render
 .DS_Store
 *.local

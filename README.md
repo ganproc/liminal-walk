@@ -66,24 +66,59 @@ consistent:
 
 ## Sound
 
-Tone.js drives one long reverb (13 second decay, 92% wet) that everything is sent through:
+The sound is generated, not looped, and it is the part of the piece that does the work. Tone.js plays
+it through one small graph:
 
-- A polyphonic sine pad holding minor and suspended voicings in a low register, changing every 26
-  seconds with a long attack and release, so chords overlap and dissolve into each other.
-- A sine sub drone under the pad.
-- Brown noise for room rumble and band-passed pink noise for air, the latter with a slow LFO on its
-  filter frequency.
-- A soft filtered noise burst on each footstep.
+- A five-note pad on detuned sawtooth voices holds a D minor progression: Dm9, Bbmaj7, Gm9, Fmaj7,
+  Bbmaj9, Am9. Chords change every eleven to fourteen seconds and are re-struck before the last one
+  has gone, so they hand over instead of cutting. A slow filter sweep moves the pad between 720 Hz and
+  1.6 kHz, and a quiet triangle layer an octave up adds the body of an old radio.
+- A melody of FM bells plays over it in short phrases drawn from the five notes every chord shares, so
+  it never clashes. The phrases repeat in a fixed rotation, which is what makes it a tune instead of a
+  drift: the same shape comes back, sometimes answered higher, sometimes falling. Timing and velocity
+  are humanised by a few tens of milliseconds either way, and a soft triangle doubles each note an
+  octave down so the line still reads on a phone speaker.
+- The bass follows the root of each chord. It used to be one fixed E drone, which was most of why the
+  first version read as a single held note.
+- Three noise layers: brown rumble, band-passed pink air with a slow sweep, and a looped crackle bed of
+  sparse clicks for the tape surface.
+- The space is two convolution reverbs built at load time from decaying noise, a short 3.6 second hall
+  and an 11 second one with 80 ms of pre-delay, plus a feedback delay on the melody. The pad is sent
+  mostly to the long hall, the melody sits closer with the delay behind it, and both share the same
+  room, so nothing sounds pasted on top.
+- The mix runs through gentle tape saturation, a 5.2 kHz rolloff and a limiter. That is the "old
+  radio" colour rather than a clean digital one.
+
+The score is generated from a seed, so the app and an offline render of the same seed are the same
+music.
+
+## Rendering the audio to a file
+
+```
+npm run render:audio -- --seconds 150 --seed 7
+```
+
+That bundles the audio patch, serves it, drives headless Chrome, and writes `out/liminal-audio.wav`,
+plus an mp3 when ffmpeg is on the PATH. It needs Chrome or Chromium; set `CHROME=/path/to/chrome` if
+it lives somewhere unusual. `--seed` chooses the score, `--seconds` the length.
 
 ## Layout
 
 ```
 src/
-  main.ts              bootstrap, frame loop, light selection
-  render/ps1.ts        PS1 surface shader, light uniforms, post-process pass
-  render/textures.ts   procedural canvas textures
-  world/layout.ts      floor plan as pure functions of cell coordinates
-  world/world.ts       chunk geometry, streaming, collision
-  player/walker.ts     movement, look, head bob, footsteps
-  audio/ambience.ts    the drone bed
+  main.ts                bootstrap, frame loop, light selection
+  render/ps1.ts          PS1 surface shader, light uniforms, post-process pass
+  render/textures.ts     procedural canvas textures
+  world/layout.ts        floor plan as pure functions of cell coordinates
+  world/world.ts         chunk geometry, streaming, collision
+  player/walker.ts       movement, look, head bob, footsteps
+  audio/score.ts         the chords, the melody phrases and the seeded score
+  audio/patch.ts         the audio graph: pad, bass, bells, noise, halls
+  audio/impulse.ts       generated impulse responses and the crackle bed
+  audio/rng.ts           seeded random, shared by the score and the textures
+  audio/ambience.ts      live playback, scheduling ahead of the clock
+  audio/render.ts        offline render and WAV encoding
+  audio/render-entry.ts  browser entry for the offline renderer
+scripts/
+  render-audio.mjs       headless render to out/*.wav and out/*.mp3
 ```
