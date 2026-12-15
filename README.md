@@ -111,6 +111,45 @@ trusting the API:
 One console line is normal and is not a failure: Chrome logs that the AudioContext was not allowed
 to start when Tone.js creates it at page load, before any click. The click is what starts it.
 
+### Staying started
+
+Browsers can take audio away again. An output device that comes or goes, an audio service that
+restarts, or a policy that changes its mind can put the context back into `suspended` in the middle
+of a walk, and the meter cannot see it: an analyser on a suspended context keeps returning the last
+block it saw, so a paused walk measures as though it were still playing. The running path is
+supervised rather than assumed:
+
+- The context state is checked every 500 ms for the whole walk. If it leaves `running`, the HUD says
+  `sound paused by the browser` and the context is asked to resume once a second.
+- When it comes back, the chord that was sounding is restruck immediately, so the walk does not sit
+  in silence until the next chord change.
+- If it stays down for six seconds, a `[liminal walk]` line names the state and how long it has been
+  that way, and the HUD says `no sound`.
+- The mix is metered continuously as well. Once it has been audible, two and a half seconds below
+  -80 dBFS counts as a drop: the bed is restruck once, and if that does not bring it back it is
+  reported the same way.
+- The HUD carries a small level meter beside the distance. If that meter moves and you hear nothing,
+  the sound is leaving the browser and the output device is the problem, which is the one failure
+  the page cannot see for itself.
+
+## Checking the live audio
+
+```
+npm run check:audio -- --seconds 30
+```
+
+It serves the dev build, clicks *begin* in headless Chrome the way a person does, and prints the peak
+RMS per second next to the context state and the HUD line, then exits non-zero if the walk went
+quiet. Two flags reproduce the failures the supervision exists for:
+
+```
+npm run check:audio -- --suspend-at 3                    # drop the context at 3 s; it must recover
+npm run check:audio -- --suspend-at 3 --refuse-resume    # and must say so if it cannot
+```
+
+The offline renderer cannot catch a failure in the live path: it has no gesture gate, no context
+state to lose and no wall clock.
+
 ## Rendering the audio to a file
 
 ```
@@ -140,4 +179,5 @@ src/
   audio/render-entry.ts  browser entry for the offline renderer
 scripts/
   render-audio.mjs       headless render to out/*.wav and out/*.mp3
+  check-live-audio.mjs   headless check of the live path, metered per second
 ```
