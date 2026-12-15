@@ -1,0 +1,101 @@
+:root {
+  color-scheme: dark;
+  --ink: #0a0b0d;
+  --bone: #cfc9bb;
+  --dim: #6d6a63;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+  font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  color: var(--bone);
+  -webkit-font-smoothing: none;
+}
+
+#app { position: fixed; inset: 0; }
+
+#view {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  cursor: none;
+  touch-action: none;
+}
+
+#veil {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at center, rgba(9, 10, 12, 0.82) 0%, rgba(3, 3, 4, 0.97) 70%);
+  transition: opacity 1.4s ease;
+  z-index: 3;
+}
+
+#veil.gone { opacity: 0; pointer-events: none; }
+
+.veil-inner {
+  max-width: 34rem;
+  padding: 2rem;
+  text-align: center;
+  letter-spacing: 0.06em;
+}
+
+.veil-inner h1 {
+  margin: 0 0 1.1rem;
+  font-size: clamp(1.5rem, 5vw, 2.4rem);
+  font-weight: 400;
+  letter-spacing: 0.32em;
+  text-transform: lowercase;
+  color: #ded8ca;
+  text-shadow: 0 0 18px rgba(190, 180, 160, 0.16);
+}
+
+.veil-inner p {
+  margin: 0.55rem 0;
+  font-size: 0.82rem;
+  line-height: 1.7;
+  color: var(--dim);
+}
+
+.veil-inner .keys { color: #8d887d; letter-spacing: 0.14em; font-size: 0.74rem; }
+.veil-inner .hint { margin-top: 1.6rem; font-size: 0.68rem; color: #4c4a45; }
+
+#enter {
+  margin-top: 1.9rem;
+  padding: 0.85rem 2.6rem;
+  font: inherit;
+  font-size: 0.8rem;
+  letter-spacing: 0.36em;
+  text-transform: lowercase;
+  color: #cbc5b7;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(203, 197, 183, 0.28);
+  cursor: pointer;
+  transition: background 0.4s ease, border-color 0.4s ease, color 0.4s ease;
+}
+
+#enter:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(203, 197, 183, 0.55);
+  color: #efeade;
+}
+
+#hud {
+  position: absolute;
+  left: 1.1rem;
+  bottom: 0.9rem;
+  font-size: 0.66rem;
+  letter-spacing: 0.2em;
+  color: rgba(160, 154, 142, 0.35);
+  pointer-events: none;
+  user-select: none;
+  z-index: 2;
+}

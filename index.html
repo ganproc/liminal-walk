@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#07080a" />
+    <title>liminal walk</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="view"></canvas>
+      <div id="veil">
+        <div class="veil-inner">
+          <h1>liminal walk</h1>
+          <p>Walk until the corridors stop repeating.</p>
+          <p class="keys">W A S D &middot; arrows &middot; mouse to look &middot; shift to slow down</p>
+          <button id="enter" type="button">begin</button>
+          <p class="hint">headphones recommended &middot; press esc to release the cursor</p>
+        </div>
+      </div>
+      <div id="hud"><span id="depth">0 m</span></div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
