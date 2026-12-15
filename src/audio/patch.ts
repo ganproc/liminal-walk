@@ -11,6 +11,8 @@ export interface AmbienceGraph {
   schedule(events: AmbienceEvent[], origin: number): void;
   footstep(time: number): void;
   fadeIn(seconds: number): void;
+  /** RMS of the signal leaving the graph, so the caller can prove it is audible. */
+  level(): number;
   dispose(): void;
 }
 
@@ -35,6 +37,11 @@ export function buildAmbience({ seed, startAt = 0 }: AmbienceOptions): AmbienceG
   const rolloff = keep(new Tone.Filter({ type: 'lowpass', frequency: 5200, rolloff: -12, Q: 0.5 }));
   const limiter = keep(new Tone.Limiter(-1.5));
   master.chain(highpass, tape, rolloff, limiter, Tone.getDestination());
+
+  // taps the finished mix, after the limiter, so "is it audible" is measured
+  // on exactly what reaches the speakers
+  const meter = keep(new Tone.Analyser('waveform', 512));
+  limiter.connect(meter);
 
   const dry = keep(new Tone.Gain(0.3)).connect(master);
 
@@ -204,6 +211,13 @@ export function buildAmbience({ seed, startAt = 0 }: AmbienceOptions): AmbienceG
     },
     fadeIn: (seconds: number) => {
       master.gain.rampTo(3.3, seconds, startAt);
+    },
+    level: () => {
+      const data = meter.getValue();
+      if (!(data instanceof Float32Array)) return 0;
+      let sum = 0;
+      for (let i = 0; i < data.length; i++) sum += data[i] * data[i];
+      return Math.sqrt(sum / data.length);
     },
     dispose: () => {
       for (const node of nodes.reverse()) node.dispose();

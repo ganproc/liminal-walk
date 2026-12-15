@@ -92,6 +92,25 @@ it through one small graph:
 The score is generated from a seed, so the app and an offline render of the same seed are the same
 music.
 
+### Starting it, and knowing it started
+
+Browsers do not let a page make sound until the user has interacted with it, and the failure mode
+when that goes wrong is silence with no explanation. So the audio path checks itself instead of
+trusting the API:
+
+- After the *begin* click the app asks the audio context to resume and then watches its state for up
+  to four seconds. Chrome leaves `AudioContext.resume()` pending for as long as its autoplay policy
+  is blocking the context, so awaiting that promise is not a signal that anything started.
+- The graph is only built once the context reports `running`.
+- The finished mix is metered for the first twelve seconds. If the context is running but the output
+  stays below -80 dBFS, that is reported as a bug rather than left as silence.
+- If either check fails, the veil stays up and says what happened, the console gets the same message
+  with a `[liminal walk]` prefix, and a *walk without sound* button appears so the walk is still
+  playable. Blocked audio also offers *try again*.
+
+One console line is normal and is not a failure: Chrome logs that the AudioContext was not allowed
+to start when Tone.js creates it at page load, before any click. The click is what starts it.
+
 ## Rendering the audio to a file
 
 ```
@@ -116,7 +135,7 @@ src/
   audio/patch.ts         the audio graph: pad, bass, bells, noise, halls
   audio/impulse.ts       generated impulse responses and the crackle bed
   audio/rng.ts           seeded random, shared by the score and the textures
-  audio/ambience.ts      live playback, scheduling ahead of the clock
+  audio/ambience.ts      live playback, start checks, scheduling ahead of the clock
   audio/render.ts        offline render and WAV encoding
   audio/render-entry.ts  browser entry for the offline renderer
 scripts/

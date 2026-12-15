@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Ambience } from './audio/ambience';
+import { Ambience, AudioStartError } from './audio/ambience';
 import { MAX_LIGHTS, createLightState, createPostPipeline, createSurfaceMaterial, syncLights } from './render/ps1';
 import { buildSurfaces } from './render/textures';
 import { Walker } from './player/walker';
@@ -9,6 +9,9 @@ const canvas = document.getElementById('view') as HTMLCanvasElement;
 const veil = document.getElementById('veil') as HTMLDivElement;
 const enterButton = document.getElementById('enter') as HTMLButtonElement;
 const depthLabel = document.getElementById('depth') as HTMLSpanElement;
+const soundLabel = document.getElementById('sound') as HTMLSpanElement;
+const notice = document.getElementById('notice') as HTMLParagraphElement;
+const silentButton = document.getElementById('silent') as HTMLButtonElement;
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(1);
@@ -66,13 +69,59 @@ let fade = 0;
 let elapsed = 0;
 let last = performance.now();
 
-enterButton.addEventListener('click', () => {
-  if (started) return;
+const enter = () => {
   started = true;
   veil.classList.add('gone');
-  void ambience.start();
   canvas.requestPointerLock?.();
+};
+
+const explain = (problem: AudioStartError): string => {
+  switch (problem.problem) {
+    case 'blocked':
+      return 'the browser blocked sound. allow audio for this page, then click try again.';
+    case 'silent':
+      return 'the sound engine is running but nothing is coming out of it. that is a bug here, not your setup.';
+    default:
+      return `sound could not start: ${problem.message}`;
+  }
+};
+
+/**
+ * Audio is started, and confirmed, before the veil lifts. If it does not start,
+ * the reason is shown on the veil instead of handing over a silent walk.
+ */
+const begin = async () => {
+  if (started) return;
+  enterButton.disabled = true;
+  notice.hidden = true;
+  try {
+    await ambience.start();
+  } catch (error) {
+    const problem = error instanceof AudioStartError ? error : new AudioStartError('failed', String(error));
+    console.error('[liminal walk] audio did not start:', problem.message);
+    notice.textContent = explain(problem);
+    notice.hidden = false;
+    silentButton.hidden = false;
+    enterButton.disabled = false;
+    enterButton.textContent = 'try again';
+    return;
+  }
+  enter();
+};
+
+enterButton.addEventListener('click', () => {
+  void begin();
 });
+
+silentButton.addEventListener('click', () => {
+  enter();
+});
+
+// the graph can also fall quiet after a successful start, so say so if it does
+ambience.onProblem = (problem) => {
+  console.error('[liminal walk] audio went quiet:', problem.message);
+  soundLabel.textContent = ' \u00b7 no sound';
+};
 
 const flicker = (base: number, phase: number, rate: number, dead: boolean, t: number): number => {
   if (dead) return 0;

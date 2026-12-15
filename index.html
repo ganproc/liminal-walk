@@ -16,10 +16,12 @@
           <p>Walk until the corridors stop repeating.</p>
           <p class="keys">W A S D &middot; arrows &middot; mouse to look &middot; shift to slow down</p>
           <button id="enter" type="button">begin</button>
+          <p id="notice" class="notice" hidden></p>
+          <button id="silent" type="button" class="quiet" hidden>walk without sound</button>
           <p class="hint">headphones recommended &middot; press esc to release the cursor</p>
         </div>
       </div>
-      <div id="hud"><span id="depth">0 m</span></div>
+      <div id="hud"><span id="depth">0 m</span><span id="sound"></span></div>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

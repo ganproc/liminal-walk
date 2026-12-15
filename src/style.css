@@ -88,6 +88,38 @@ html, body {
   color: #efeade;
 }
 
+#enter:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.veil-inner .notice {
+  margin: 1.2rem auto 0;
+  max-width: 26rem;
+  font-size: 0.72rem;
+  line-height: 1.7;
+  color: #b08a6a;
+  letter-spacing: 0.05em;
+}
+
+#silent {
+  margin-top: 1rem;
+  padding: 0.35rem 0.9rem;
+  font: inherit;
+  font-size: 0.66rem;
+  letter-spacing: 0.2em;
+  text-transform: lowercase;
+  color: #6d6a63;
+  background: none;
+  border: 1px solid rgba(109, 106, 99, 0.35);
+  cursor: pointer;
+}
+
+#silent:hover {
+  color: #a8a29a;
+  border-color: rgba(168, 162, 154, 0.5);
+}
+
 #hud {
   position: absolute;
   left: 1.1rem;
