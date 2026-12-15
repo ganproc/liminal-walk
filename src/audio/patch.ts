@@ -1,6 +1,6 @@
 import * as Tone from 'tone';
 import { createCrackleBuffer, createImpulseResponse } from './impulse';
-import { CHORDS, type AmbienceEvent } from './score';
+import { CHORDS, CHORD_DURATION, type AmbienceEvent } from './score';
 
 /**
  * The audio graph. One dry bus and two convolution halls, so everything can be
@@ -9,6 +9,8 @@ import { CHORDS, type AmbienceEvent } from './score';
 
 export interface AmbienceGraph {
   schedule(events: AmbienceEvent[], origin: number): void;
+  /** Re-strikes the chord that is already sounding, to fill a gap in the walk. */
+  restrike(chord: number, at: number): void;
   footstep(time: number): void;
   fadeIn(seconds: number): void;
   /** RMS of the signal leaving the graph, so the caller can prove it is audible. */
@@ -206,6 +208,17 @@ export function buildAmbience({ seed, startAt = 0 }: AmbienceOptions): AmbienceG
 
   return {
     schedule,
+    restrike: (chord: number, at: number) => {
+      const voicing = CHORDS[chord % CHORDS.length];
+      pad.triggerAttackRelease(voicing.pad, CHORD_DURATION, at, 0.6);
+      padAir.triggerAttackRelease(
+        voicing.pad.slice(-3).map((note) => up(note, 12)),
+        CHORD_DURATION,
+        at,
+        0.48,
+      );
+      bass.triggerAttackRelease(voicing.bass, CHORD_DURATION - 1.5, at + 0.05, 0.72);
+    },
     footstep: (time: number) => {
       steps.triggerAttackRelease(0.12, time, 0.4);
     },

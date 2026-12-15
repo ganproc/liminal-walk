@@ -86,7 +86,7 @@ export type AmbienceEvent =
 /** Seconds per beat of the melody. Slow, but not so slow that it stops being a tune. */
 const BEAT = 0.65;
 /** The pad is re-struck before the old one has fully gone, so chords hand over. */
-const CHORD_DURATION = 13;
+export const CHORD_DURATION = 13;
 const CHORD_GAP: [number, number] = [11, 14];
 const PHRASE_GAP: [number, number] = [6.5, 11];
 
